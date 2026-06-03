@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If this small reproduction is useful, please cite the repository and the original causal RL papers it references."
+title: "Causal RL Confounded Reproduction"
+authors:
+  - family-names: "Ma"
+    given-names: "Haolong"
+date-released: 2026-06-03
+version: "0.1.0"
+license: "MIT"

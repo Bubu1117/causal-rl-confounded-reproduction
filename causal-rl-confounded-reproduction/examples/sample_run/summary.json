@@ -1,0 +1,29 @@
+{
+  "episodes": 200,
+  "optimal_value": 0.55,
+  "optimal_policy": {
+    "0:0": 0,
+    "1:1": 0,
+    "1:2": 0
+  },
+  "agents": {
+    "backdoor_causal_warmstart": {
+      "mean_final_cumulative_reward": 117.0,
+      "mean_final_cumulative_regret": -6.999999999999996,
+      "mean_final_expected_policy_value": 0.55,
+      "optimal_policy_match_rate": 1.0
+    },
+    "naive_observational_warmstart": {
+      "mean_final_cumulative_reward": 100.33333333333333,
+      "mean_final_cumulative_regret": 9.666666666666668,
+      "mean_final_expected_policy_value": 0.5,
+      "optimal_policy_match_rate": 0.0
+    },
+    "online_ucb": {
+      "mean_final_cumulative_reward": 111.33333333333333,
+      "mean_final_cumulative_regret": -1.3333333333333506,
+      "mean_final_expected_policy_value": 0.53,
+      "optimal_policy_match_rate": 0.3333333333333333
+    }
+  }
+}

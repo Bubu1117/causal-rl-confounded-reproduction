@@ -1,0 +1,7 @@
+{
+  "episodes": 600,
+  "offline_episodes": 1500,
+  "prior_strength": 90.0,
+  "exploration": 0.45,
+  "seeds": [0, 1, 2, 3, 4]
+}
