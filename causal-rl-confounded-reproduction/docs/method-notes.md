@@ -14,6 +14,12 @@
 
 这个实现不是官方复现，也不是完整论文算法，而是一个可运行的最小复现实验，用来检查因果校正对在线强化学习样本效率的影响。
 
+### v2 参数
+
+`confounder_strength` 控制隐藏混杂变量对行为策略和结果的影响。取值为 `0.0` 时，观察日志近似无混杂，naive warm-start 和 backdoor warm-start 应接近；取值升高时，观察相关性更容易偏离干预效果，naive warm-start 会更不稳定。
+
+`scripts/run_sweep.py` 用于同时改变 `offline_episodes` 和 `confounder_strength`，检查结论是否只依赖单一参数组合。
+
 ## English
 
 This project reproduces one central phenomenon: an offline behavior policy may observe confounders that are not available to the online learner. If observational logs are treated as interventional data, `P(outcome | action)` is mistaken for `P(outcome | do(action))`.
@@ -27,6 +33,12 @@ The experiment compares three learners:
 - `backdoor_causal_warmstart`: applies backdoor adjustment with `U`, then uses the adjusted model as a prior for online learning.
 
 This is not an official implementation of any paper. It is a minimal, runnable reproduction of the qualitative effect that causal adjustment can make offline-to-online reinforcement learning more reliable.
+
+### v2 Parameters
+
+`confounder_strength` controls how strongly the hidden confounder affects both the logged behavior policy and the outcomes. When it is `0.0`, the observational log is close to unconfounded and naive warm-starts should be similar to backdoor warm-starts. As it increases, observational association moves further away from the intervention effect.
+
+`scripts/run_sweep.py` varies `offline_episodes` and `confounder_strength` so the qualitative result can be checked across multiple settings instead of a single fixed example.
 
 ## References
 
