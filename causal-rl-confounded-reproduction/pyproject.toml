@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "causal-rl-confounded-reproduction"
-version = "0.1.0"
-description = "Minimal reproduction of causal warm-starts for reinforcement learning with confounded observational data."
+version = "2.0.0"
+description = "Causal RL reproduction with confounded observational warm-starts and v2 sensitivity sweeps."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -24,6 +24,7 @@ dev = [
 
 [project.scripts]
 causal-rl-reproduce = "causal_rl_reproduction.experiments:main"
+causal-rl-sweep = "causal_rl_reproduction.sweep:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

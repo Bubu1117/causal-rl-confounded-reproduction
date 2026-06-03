@@ -1,7 +1,9 @@
 {
-  "episodes": 600,
-  "offline_episodes": 1500,
+  "episodes": 200,
+  "offline_episodes": 800,
   "prior_strength": 90.0,
   "exploration": 0.45,
-  "seeds": [0, 1, 2, 3, 4]
+  "p_confounder": 0.5,
+  "confounder_strength": 1.0,
+  "seeds": [0, 1, 2]
 }

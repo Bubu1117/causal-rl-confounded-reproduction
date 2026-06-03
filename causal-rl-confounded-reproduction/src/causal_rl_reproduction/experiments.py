@@ -5,7 +5,7 @@ import csv
 import json
 from pathlib import Path
 from statistics import mean
-from typing import Dict, Iterable, List
+from typing import Any, Dict, Iterable, List
 
 from .agents import PlanningUcbAgent, expected_policy_value
 from .envs import ConfoundedToyMDP, Transition, generate_observational_data
@@ -24,8 +24,14 @@ def run_agent(
     episodes: int,
     optimal_policy: Dict[tuple[int, int], int],
     optimal_value: float,
+    p_confounder: float = 0.5,
+    confounder_strength: float = 1.0,
 ) -> List[Dict[str, object]]:
-    env = ConfoundedToyMDP(seed=seed)
+    env = ConfoundedToyMDP(
+        seed=seed,
+        p_confounder=p_confounder,
+        confounder_strength=confounder_strength,
+    )
     rows: List[Dict[str, object]] = []
     cumulative_reward = 0.0
     cumulative_regret = 0.0
@@ -60,6 +66,8 @@ def run_agent(
                 "seed": seed,
                 "agent": agent.name,
                 "episode": episode,
+                "p_confounder": p_confounder,
+                "confounder_strength": confounder_strength,
                 "reward": episode_reward,
                 "cumulative_reward": cumulative_reward,
                 "cumulative_regret": cumulative_regret,
@@ -77,13 +85,24 @@ def run_experiment(
     offline_episodes: int,
     prior_strength: float,
     exploration: float,
+    p_confounder: float = 0.5,
+    confounder_strength: float = 1.0,
 ) -> tuple[List[Dict[str, object]], Dict[str, object]]:
     all_rows: List[Dict[str, object]] = []
-    env_for_oracle = ConfoundedToyMDP(seed=0)
+    env_for_oracle = ConfoundedToyMDP(
+        seed=0,
+        p_confounder=p_confounder,
+        confounder_strength=confounder_strength,
+    )
     optimal_policy, optimal_value = env_for_oracle.optimal_policy()
 
     for seed in seeds:
-        offline_rows = generate_observational_data(offline_episodes, seed=10_000 + seed)
+        offline_rows = generate_observational_data(
+            offline_episodes,
+            seed=10_000 + seed,
+            p_confounder=p_confounder,
+            confounder_strength=confounder_strength,
+        )
         action_rates = estimate_observational_action_rates(offline_rows)
 
         agents = [
@@ -115,6 +134,8 @@ def run_experiment(
                     episodes=episodes,
                     optimal_policy=optimal_policy,
                     optimal_value=optimal_value,
+                    p_confounder=p_confounder,
+                    confounder_strength=confounder_strength,
                 )
             )
 
@@ -123,6 +144,8 @@ def run_experiment(
                 "seed": seed,
                 "agent": "observational_policy_rate",
                 "episode": 0,
+                "p_confounder": p_confounder,
+                "confounder_strength": confounder_strength,
                 "reward": "",
                 "cumulative_reward": "",
                 "cumulative_regret": "",
@@ -132,13 +155,38 @@ def run_experiment(
             }
         )
 
-    summary = summarize(all_rows, episodes, optimal_policy, optimal_value)
+    summary = summarize(
+        all_rows,
+        episodes,
+        optimal_policy,
+        optimal_value,
+        offline_episodes=offline_episodes,
+        prior_strength=prior_strength,
+        exploration=exploration,
+        p_confounder=p_confounder,
+        confounder_strength=confounder_strength,
+    )
     return all_rows, summary
 
 
-def summarize(rows: List[Dict[str, object]], episodes: int, optimal_policy, optimal_value: float) -> Dict[str, object]:
+def summarize(
+    rows: List[Dict[str, object]],
+    episodes: int,
+    optimal_policy,
+    optimal_value: float,
+    offline_episodes: int,
+    prior_strength: float,
+    exploration: float,
+    p_confounder: float,
+    confounder_strength: float,
+) -> Dict[str, object]:
     summary: Dict[str, object] = {
         "episodes": episodes,
+        "offline_episodes": offline_episodes,
+        "prior_strength": prior_strength,
+        "exploration": exploration,
+        "p_confounder": p_confounder,
+        "confounder_strength": confounder_strength,
         "optimal_value": optimal_value,
         "optimal_policy": {f"{h}:{s}": a for (h, s), a in optimal_policy.items()},
         "agents": {},
@@ -162,6 +210,8 @@ def write_csv(rows: List[Dict[str, object]], path: Path) -> None:
         "seed",
         "agent",
         "episode",
+        "p_confounder",
+        "confounder_strength",
         "reward",
         "cumulative_reward",
         "cumulative_regret",
@@ -175,13 +225,42 @@ def write_csv(rows: List[Dict[str, object]], path: Path) -> None:
         writer.writerows(rows)
 
 
+DEFAULT_CONFIG: Dict[str, Any] = {
+    "episodes": 200,
+    "offline_episodes": 800,
+    "prior_strength": 90.0,
+    "exploration": 0.45,
+    "p_confounder": 0.5,
+    "confounder_strength": 1.0,
+    "seeds": [0, 1, 2],
+}
+
+
+def load_config(path: Path | None) -> Dict[str, Any]:
+    if path is None:
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def resolve_args(args: argparse.Namespace) -> Dict[str, Any]:
+    config = {**DEFAULT_CONFIG, **load_config(args.config)}
+    for key in DEFAULT_CONFIG:
+        value = getattr(args, key, None)
+        if value is not None:
+            config[key] = value
+    return config
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the confounded causal RL reproduction.")
-    parser.add_argument("--episodes", type=int, default=600)
-    parser.add_argument("--offline-episodes", type=int, default=1500)
-    parser.add_argument("--prior-strength", type=float, default=90.0)
-    parser.add_argument("--exploration", type=float, default=0.45)
-    parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    parser.add_argument("--config", type=Path, help="JSON config file. CLI flags override config values.")
+    parser.add_argument("--episodes", type=int)
+    parser.add_argument("--offline-episodes", dest="offline_episodes", type=int)
+    parser.add_argument("--prior-strength", dest="prior_strength", type=float)
+    parser.add_argument("--exploration", type=float)
+    parser.add_argument("--p-confounder", dest="p_confounder", type=float)
+    parser.add_argument("--confounder-strength", dest="confounder_strength", type=float)
+    parser.add_argument("--seeds", type=int, nargs="+")
     parser.add_argument("--out", type=Path, default=Path("runs") / "default")
     parser.add_argument("--no-plot", action="store_true")
     return parser
@@ -190,13 +269,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
+    config = resolve_args(args)
 
     rows, summary = run_experiment(
-        seeds=args.seeds,
-        episodes=args.episodes,
-        offline_episodes=args.offline_episodes,
-        prior_strength=args.prior_strength,
-        exploration=args.exploration,
+        seeds=config["seeds"],
+        episodes=config["episodes"],
+        offline_episodes=config["offline_episodes"],
+        prior_strength=config["prior_strength"],
+        exploration=config["exploration"],
+        p_confounder=config["p_confounder"],
+        confounder_strength=config["confounder_strength"],
     )
 
     write_csv(rows, args.out / "results.csv")
