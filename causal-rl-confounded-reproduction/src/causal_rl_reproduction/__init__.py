@@ -1,3 +1,3 @@
 """Minimal causal reinforcement learning reproduction package."""
 
-__version__ = "0.1.0"
+__version__ = "2.1.0"

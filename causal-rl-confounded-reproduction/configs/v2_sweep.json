@@ -1,0 +1,9 @@
+{
+  "episodes": 200,
+  "offline_episodes_grid": [200, 800, 1500],
+  "confounder_strength_grid": [0.0, 0.5, 1.0],
+  "prior_strength": 90.0,
+  "exploration": 0.45,
+  "p_confounder": 0.5,
+  "seeds": [0, 1, 2]
+}

@@ -36,9 +36,15 @@ class ConfoundedToyMDP:
     states_by_h: Dict[int, Tuple[State, ...]] = {0: (0,), 1: (1, 2)}
     terminal_state = -1
 
-    def __init__(self, seed: int | None = None, p_confounder: float = 0.5):
+    def __init__(
+        self,
+        seed: int | None = None,
+        p_confounder: float = 0.5,
+        confounder_strength: float = 1.0,
+    ):
         self.rng = np.random.default_rng(seed)
         self.p_confounder = p_confounder
+        self.confounder_strength = confounder_strength
         self.h = 0
         self.state = 0
 
@@ -51,10 +57,11 @@ class ConfoundedToyMDP:
         return int(self.rng.random() < self.p_confounder)
 
     def behavior_action_prob(self, h: int, state: State, confounder: int) -> float:
-        prob = 0.82 if confounder == 1 else 0.18
+        shift = 0.32 * self.confounder_strength
+        prob = 0.50 + shift if confounder == 1 else 0.50 - shift
         if h == 1 and state == 2:
             prob = min(0.92, prob + 0.08)
-        return prob
+        return float(np.clip(prob, 0.05, 0.95))
 
     def sample_behavior_action(self, h: int, state: State, confounder: int) -> Action:
         return int(self.rng.random() < self.behavior_action_prob(h, state, confounder))
@@ -62,11 +69,11 @@ class ConfoundedToyMDP:
     def transition_prob_good(self, action: Action, confounder: int) -> float:
         # Action 0 is causally better, but the high-outcome confounder is more
         # likely to choose action 1 in logged data.
-        prob = 0.35 - 0.10 * action + 0.30 * confounder
+        prob = 0.35 - 0.10 * action + 0.30 * self.confounder_strength * confounder
         return float(np.clip(prob, 0.05, 0.95))
 
     def reward_prob(self, state: State, action: Action, confounder: int) -> float:
-        prob = 0.25 + 0.30 * int(state == 2) - 0.10 * action + 0.30 * confounder
+        prob = 0.25 + 0.30 * int(state == 2) - 0.10 * action + 0.30 * self.confounder_strength * confounder
         return float(np.clip(prob, 0.05, 0.95))
 
     def step(self, action: Action, source: str = "online") -> Transition:
@@ -136,8 +143,13 @@ def generate_observational_data(
     episodes: int,
     seed: int,
     p_confounder: float = 0.5,
+    confounder_strength: float = 1.0,
 ) -> List[Transition]:
-    env = ConfoundedToyMDP(seed=seed, p_confounder=p_confounder)
+    env = ConfoundedToyMDP(
+        seed=seed,
+        p_confounder=p_confounder,
+        confounder_strength=confounder_strength,
+    )
     rows: List[Transition] = []
     for _ in range(episodes):
         state = env.reset()

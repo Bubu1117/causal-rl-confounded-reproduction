@@ -1,0 +1,81 @@
+{
+  "cells": [
+    {
+      "offline_episodes": 200,
+      "confounder_strength": 0.0,
+      "best_agent": "naive_observational_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.355
+    },
+    {
+      "offline_episodes": 200,
+      "confounder_strength": 0.5,
+      "best_agent": "backdoor_causal_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.4525
+    },
+    {
+      "offline_episodes": 200,
+      "confounder_strength": 1.0,
+      "best_agent": "backdoor_causal_warmstart",
+      "best_match_rate": 0.6666666666666666,
+      "best_expected_policy_value": 0.54
+    },
+    {
+      "offline_episodes": 800,
+      "confounder_strength": 0.0,
+      "best_agent": "naive_observational_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.355
+    },
+    {
+      "offline_episodes": 800,
+      "confounder_strength": 0.5,
+      "best_agent": "backdoor_causal_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.4525
+    },
+    {
+      "offline_episodes": 800,
+      "confounder_strength": 1.0,
+      "best_agent": "backdoor_causal_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.55
+    },
+    {
+      "offline_episodes": 1500,
+      "confounder_strength": 0.0,
+      "best_agent": "naive_observational_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.355
+    },
+    {
+      "offline_episodes": 1500,
+      "confounder_strength": 0.5,
+      "best_agent": "backdoor_causal_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.4525
+    },
+    {
+      "offline_episodes": 1500,
+      "confounder_strength": 1.0,
+      "best_agent": "backdoor_causal_warmstart",
+      "best_match_rate": 1.0,
+      "best_expected_policy_value": 0.55
+    }
+  ],
+  "agents": {
+    "backdoor_causal_warmstart": {
+      "mean_match_rate": 0.9629629629629629,
+      "mean_expected_policy_value": 0.4513888888888889
+    },
+    "naive_observational_warmstart": {
+      "mean_match_rate": 0.5555555555555556,
+      "mean_expected_policy_value": 0.42731481481481476
+    },
+    "online_ucb": {
+      "mean_match_rate": 0.5555555555555555,
+      "mean_expected_policy_value": 0.43861111111111106
+    }
+  }
+}
